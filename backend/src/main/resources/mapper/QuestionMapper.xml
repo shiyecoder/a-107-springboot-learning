@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.QuestionMapper">
+
+    <resultMap id="QuestionResultMap" type="com.learning.entity.Question">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="chapterId" column="chapter_id"/>
+        <result property="questionType" column="question_type"/>
+        <result property="title" column="title"/>
+        <result property="options" column="options"/>
+        <result property="answer" column="answer"/>
+        <result property="analysis" column="analysis"/>
+        <result property="score" column="score"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="courseName" column="course_name"/>
+        <result property="chapterName" column="chapter_name"/>
+    </resultMap>
+
+    <select id="selectQuestionPage" resultMap="QuestionResultMap">
+        SELECT q.*, c.title as course_name, ch.title as chapter_name
+        FROM question q
+        LEFT JOIN course c ON q.course_id = c.id
+        LEFT JOIN course_chapter ch ON q.chapter_id = ch.id
+        WHERE q.del_flag = 0
+        <if test="question.courseId != null">
+            AND q.course_id = #{question.courseId}
+        </if>
+        <if test="question.chapterId != null">
+            AND q.chapter_id = #{question.chapterId}
+        </if>
+        <if test="question.questionType != null">
+            AND q.question_type = #{question.questionType}
+        </if>
+        <if test="question.difficulty != null">
+            AND q.difficulty = #{question.difficulty}
+        </if>
+        <if test="question.title != null and question.title != ''">
+            AND q.title LIKE CONCAT('%', #{question.title}, '%')
+        </if>
+        ORDER BY q.create_time DESC
+    </select>
+
+    <select id="selectQuestionsByExamId" resultMap="QuestionResultMap">
+        SELECT q.*, eq.score as eq_score, eq.sort
+        FROM question q
+        INNER JOIN exam_question eq ON q.id = eq.question_id
+        WHERE eq.exam_id = #{examId} AND q.del_flag = 0
+        ORDER BY eq.sort
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+

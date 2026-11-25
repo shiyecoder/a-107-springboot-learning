@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.ExamQuestionMapper">
+
+    <delete id="deleteByExamId">
+        DELETE FROM exam_question WHERE exam_id = #{examId}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO exam_question (exam_id, question_id, score, sort, create_time)
+        <foreach collection="questionIds" item="questionId" index="index" separator=" UNION ALL ">
+            SELECT #{examId}, #{questionId}, 
+                   (SELECT score FROM question WHERE id = #{questionId}),
+                   #{index}, NOW()
+        </foreach>
+    </insert>
+
+</mapper>
+
+
+
+
+
+
+
+

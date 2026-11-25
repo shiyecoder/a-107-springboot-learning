@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.ExamMapper">
+
+    <resultMap id="ExamResultMap" type="com.learning.entity.Exam">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="examType" column="exam_type"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="passScore" column="pass_score"/>
+        <result property="duration" column="duration"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="attemptLimit" column="attempt_limit"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="courseName" column="course_name"/>
+        <result property="questionCount" column="question_count"/>
+    </resultMap>
+
+    <select id="selectExamPage" resultMap="ExamResultMap">
+        SELECT e.*, c.title as course_name,
+               (SELECT COUNT(*) FROM exam_question eq WHERE eq.exam_id = e.id) as question_count
+        FROM exam e
+        LEFT JOIN course c ON e.course_id = c.id
+        WHERE e.del_flag = 0
+        <if test="exam.courseId != null">
+            AND e.course_id = #{exam.courseId}
+        </if>
+        <if test="exam.title != null and exam.title != ''">
+            AND e.title LIKE CONCAT('%', #{exam.title}, '%')
+        </if>
+        <if test="exam.status != null">
+            AND e.status = #{exam.status}
+        </if>
+        <if test="exam.examType != null">
+            AND e.exam_type = #{exam.examType}
+        </if>
+        <if test="exam.overdueOnly != null and exam.overdueOnly == 1">
+            AND e.end_time IS NOT NULL
+            AND e.end_time &lt; NOW()
+        </if>
+        <choose>
+            <when test="exam.deadlineOrder != null and exam.deadlineOrder == 'asc'">
+                ORDER BY CASE WHEN e.end_time IS NULL THEN 1 ELSE 0 END ASC, e.end_time ASC, e.create_time DESC
+            </when>
+            <when test="exam.deadlineOrder != null and exam.deadlineOrder == 'desc'">
+                ORDER BY CASE WHEN e.end_time IS NULL THEN 1 ELSE 0 END ASC, e.end_time DESC, e.create_time DESC
+            </when>
+            <otherwise>
+                ORDER BY e.create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectExamById" resultMap="ExamResultMap">
+        SELECT e.*, c.title as course_name,
+               (SELECT COUNT(*) FROM exam_question eq WHERE eq.exam_id = e.id) as question_count
+        FROM exam e
+        LEFT JOIN course c ON e.course_id = c.id
+        WHERE e.id = #{id} AND e.del_flag = 0
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+

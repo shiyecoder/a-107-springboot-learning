@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.ExamRecordMapper">
+
+    <resultMap id="RecordResultMap" type="com.learning.entity.ExamRecord">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="examId" column="exam_id"/>
+        <result property="startTime" column="start_time"/>
+        <result property="submitTime" column="submit_time"/>
+        <result property="userAnswers" column="user_answers"/>
+        <result property="score" column="score"/>
+        <result property="isPass" column="is_pass"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="examTitle" column="exam_title"/>
+        <result property="username" column="username"/>
+        <result property="examType" column="exam_type"/>
+        <result property="courseName" column="course_name"/>
+    </resultMap>
+
+    <select id="selectRecordPage" resultMap="RecordResultMap">
+        SELECT er.*, e.title as exam_title, e.exam_type, c.title as course_name, u.username
+        FROM exam_record er
+        LEFT JOIN exam e ON er.exam_id = e.id
+        LEFT JOIN course c ON e.course_id = c.id
+        LEFT JOIN sys_user u ON er.user_id = u.id
+        WHERE 1=1
+        <if test="record.userId != null">
+            AND er.user_id = #{record.userId}
+        </if>
+        <if test="record.examId != null">
+            AND er.exam_id = #{record.examId}
+        </if>
+        <if test="record.status != null">
+            AND er.status = #{record.status}
+        </if>
+        <if test="record.examType != null">
+            AND e.exam_type = #{record.examType}
+        </if>
+        <if test="record.excludeExamType != null">
+            AND e.exam_type != #{record.excludeExamType}
+        </if>
+        <if test="record.keyword != null and record.keyword != ''">
+            AND (e.title LIKE CONCAT('%', #{record.keyword}, '%')
+                OR c.title LIKE CONCAT('%', #{record.keyword}, '%'))
+        </if>
+        <if test="record.beginSubmitTime != null and record.beginSubmitTime != ''">
+            AND er.submit_time <![CDATA[>=]]> #{record.beginSubmitTime}
+        </if>
+        <if test="record.endSubmitTime != null and record.endSubmitTime != ''">
+            AND er.submit_time <![CDATA[<=]]> CONCAT(#{record.endSubmitTime}, ' 23:59:59')
+        </if>
+        ORDER BY er.create_time DESC
+    </select>
+
+    <select id="countCompletedHomeworks" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT er.exam_id)
+        FROM exam_record er
+        INNER JOIN exam e ON er.exam_id = e.id
+        WHERE er.user_id = #{userId}
+          AND e.course_id = #{courseId}
+          AND e.exam_type = 4
+          AND er.status IN (1, 2)
+    </select>
+
+        <select id="selectHomeworkCompletionRecords" resultMap="RecordResultMap">
+                SELECT er.*, e.title as exam_title, e.exam_type, c.title as course_name, u.username
+                FROM exam_record er
+                INNER JOIN exam e ON er.exam_id = e.id
+                LEFT JOIN course c ON e.course_id = c.id
+                LEFT JOIN sys_user u ON er.user_id = u.id
+                INNER JOIN (
+                        SELECT exam_id, MAX(id) as id
+                        FROM exam_record
+                        WHERE user_id = #{userId}
+                            AND status IN (1, 2)
+                        GROUP BY exam_id
+                ) latest ON latest.id = er.id
+                WHERE e.course_id = #{courseId}
+                    AND e.exam_type = 4
+        </select>
+
+</mapper>
+
+
+
+
+
+
+
+

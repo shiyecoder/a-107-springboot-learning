@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.LearnRecordMapper">
+
+    <resultMap id="RecordResultMap" type="com.learning.entity.LearnRecord">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="videoId" column="video_id"/>
+        <result property="currentDuration" column="current_duration"/>
+        <result property="totalDuration" column="total_duration"/>
+        <result property="progress" column="progress"/>
+        <result property="isComplete" column="is_complete"/>
+        <result property="lastStudyTime" column="last_study_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="videoTitle" column="video_title"/>
+        <result property="courseTitle" column="course_title"/>
+        <result property="courseCover" column="course_cover"/>
+    </resultMap>
+
+    <select id="selectRecordPage" resultMap="RecordResultMap">
+        <choose>
+            <when test="courseId != null">
+                SELECT lr.*, cv.title as video_title, c.title as course_title, c.cover as course_cover
+                FROM learn_record lr
+                LEFT JOIN course_video cv ON lr.video_id = cv.id
+                LEFT JOIN course c ON lr.course_id = c.id
+                WHERE 1=1
+                <if test="userId != null">
+                    AND lr.user_id = #{userId}
+                </if>
+                AND lr.course_id = #{courseId}
+                ORDER BY lr.last_study_time DESC
+            </when>
+            <otherwise>
+                SELECT lr.*, cv.title as video_title, c.title as course_title, c.cover as course_cover
+                FROM learn_record lr
+                INNER JOIN (
+                    SELECT MAX(id) as id
+                    FROM learn_record
+                    WHERE 1=1
+                    <if test="userId != null">
+                        AND user_id = #{userId}
+                    </if>
+                    GROUP BY course_id
+                ) latest ON latest.id = lr.id
+                LEFT JOIN course_video cv ON lr.video_id = cv.id
+                LEFT JOIN course c ON lr.course_id = c.id
+                ORDER BY lr.last_study_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+

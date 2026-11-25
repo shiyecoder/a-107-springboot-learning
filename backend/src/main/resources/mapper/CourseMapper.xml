@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.CourseMapper">
+
+    <resultMap id="CourseResultMap" type="com.learning.entity.Course">
+        <id property="id" column="id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="teacherId" column="teacher_id"/>
+        <result property="title" column="title"/>
+        <result property="cover" column="cover"/>
+        <result property="description" column="description"/>
+        <result property="objectives" column="objectives"/>
+        <result property="level" column="level"/>
+        <result property="price" column="price"/>
+        <result property="isFree" column="is_free"/>
+        <result property="totalHour" column="total_hour"/>
+        <result property="totalDuration" column="total_duration"/>
+        <result property="learnCount" column="learn_count"/>
+        <result property="starCount" column="star_count"/>
+        <result property="status" column="status"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="teacherName" column="teacher_name"/>
+    </resultMap>
+
+    <select id="selectCoursePage" resultMap="CourseResultMap">
+        SELECT c.*, cc.name as category_name, u.nickname as teacher_name
+        FROM course c
+        LEFT JOIN course_category cc ON c.category_id = cc.id
+        LEFT JOIN sys_user u ON c.teacher_id = u.id
+        WHERE c.del_flag = 0
+        <if test="course.title != null and course.title != ''">
+            AND c.title LIKE CONCAT('%', #{course.title}, '%')
+        </if>
+        <if test="course.categoryId != null">
+            AND c.category_id = #{course.categoryId}
+        </if>
+        <if test="course.teacherId != null">
+            AND c.teacher_id = #{course.teacherId}
+        </if>
+        <if test="course.status != null">
+            AND c.status = #{course.status}
+        </if>
+        <if test="course.level != null">
+            AND c.level = #{course.level}
+        </if>
+        <if test="course.isFree != null">
+            AND c.is_free = #{course.isFree}
+        </if>
+        <if test="course.hasHomework != null and course.hasHomework == 1">
+            AND EXISTS (
+                SELECT 1 FROM exam e
+                WHERE e.course_id = c.id
+                  AND e.exam_type = 4
+                  AND e.status = 1
+                  AND e.del_flag = 0
+            )
+        </if>
+        <if test="course.pendingHomeworkOnly != null and course.pendingHomeworkOnly == 1 and course.currentUserId != null">
+            AND EXISTS (
+                SELECT 1 FROM exam e
+                WHERE e.course_id = c.id
+                  AND e.exam_type = 4
+                  AND e.status = 1
+                  AND e.del_flag = 0
+                  AND NOT EXISTS (
+                    SELECT 1 FROM exam_record er
+                    WHERE er.exam_id = e.id
+                      AND er.user_id = #{course.currentUserId}
+                      AND er.status IN (1, 2)
+                  )
+            )
+        </if>
+        ORDER BY c.create_time DESC
+    </select>
+
+    <select id="selectCourseById" resultMap="CourseResultMap">
+        SELECT c.*, cc.name as category_name, u.nickname as teacher_name
+        FROM course c
+        LEFT JOIN course_category cc ON c.category_id = cc.id
+        LEFT JOIN sys_user u ON c.teacher_id = u.id
+        WHERE c.id = #{id} AND c.del_flag = 0
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+

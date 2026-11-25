@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.SysRoleMapper">
+
+    <select id="selectRolesByUserId" resultType="com.learning.entity.SysRole">
+        SELECT r.*
+        FROM sys_role r
+        INNER JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId} AND r.del_flag = 0
+        ORDER BY r.sort
+    </select>
+
+    <select id="selectRoleList" resultType="com.learning.entity.SysRole">
+        SELECT * FROM sys_role WHERE del_flag = 0
+        <if test="role.roleName != null and role.roleName != ''">
+            AND role_name LIKE CONCAT('%', #{role.roleName}, '%')
+        </if>
+        <if test="role.roleKey != null and role.roleKey != ''">
+            AND role_key LIKE CONCAT('%', #{role.roleKey}, '%')
+        </if>
+        <if test="role.status != null">
+            AND status = #{role.status}
+        </if>
+        ORDER BY sort
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.CourseChapterMapper">
+
+    <resultMap id="ChapterResultMap" type="com.learning.entity.CourseChapter">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="title" column="title"/>
+        <result property="sort" column="sort"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <collection property="videos" ofType="com.learning.entity.CourseVideo">
+            <id property="id" column="video_id"/>
+            <result property="courseId" column="video_course_id"/>
+            <result property="chapterId" column="video_chapter_id"/>
+            <result property="title" column="video_title"/>
+            <result property="videoUrl" column="video_url"/>
+            <result property="duration" column="duration"/>
+            <result property="sort" column="video_sort"/>
+            <result property="isFree" column="video_is_free"/>
+            <result property="viewCount" column="view_count"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectChaptersByCourseId" resultMap="ChapterResultMap">
+        SELECT c.id, c.course_id, c.title, c.sort, c.description, c.create_time,
+               v.id as video_id, v.course_id as video_course_id, v.chapter_id as video_chapter_id,
+               v.title as video_title, v.video_url, v.duration, v.sort as video_sort,
+               v.is_free as video_is_free, v.view_count
+        FROM course_chapter c
+        LEFT JOIN course_video v ON c.id = v.chapter_id AND v.del_flag = 0
+        WHERE c.course_id = #{courseId} AND c.del_flag = 0
+        ORDER BY c.sort, v.sort
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+

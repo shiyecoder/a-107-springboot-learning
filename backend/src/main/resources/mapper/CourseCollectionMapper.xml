@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.learning.mapper.CourseCollectionMapper">
+
+    <resultMap id="CollectionResultMap" type="com.learning.entity.CourseCollection">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="createTime" column="create_time"/>
+        <association property="course" javaType="com.learning.entity.Course">
+            <id property="id" column="c_id"/>
+            <result property="title" column="title"/>
+            <result property="cover" column="cover"/>
+            <result property="description" column="description"/>
+            <result property="learnCount" column="learn_count"/>
+        </association>
+    </resultMap>
+
+    <select id="selectCollectionPage" resultMap="CollectionResultMap">
+        SELECT cc.*, c.id as c_id, c.title, c.cover, c.description, c.learn_count
+        FROM course_collection cc
+        LEFT JOIN course c ON cc.course_id = c.id AND c.del_flag = 0
+        WHERE cc.user_id = #{userId}
+        ORDER BY cc.create_time DESC
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+
